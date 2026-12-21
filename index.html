@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 20%,#24483f,#0c2525 75%);color:#fff9ed;font:16px/1.5 system-ui;display:grid;place-items:center;min-height:100vh;min-height:100dvh}main{width:min(89vw,405px);padding:24px 0}svg{width:100%;stroke:#b9d8c5;stroke-width:1.2;fill:none;margin-bottom:18px}small{color:#badeca;letter-spacing:3px;font-size:11px}h1{font:normal clamp(36px,8vw,52px)/1 Georgia;margin:13px 0}p{font-size:14px;color:#c4d8ce;margin:16px 0 28px}label{font-size:13px}input,button{font:inherit;color:inherit;border-radius:10px;width:100%;padding:14px}input{background:#0b2325aa;border:1px solid #90b4a5;margin:6px 0 12px;letter-spacing:1px}button{cursor:pointer;background:#b7e8c9;color:#123532;border:0;font-weight:600}button:disabled{opacity:.6}#status{min-height:44px;font-size:13px;color:#fbd49c;margin-top:10px}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
 </style>
 <main><svg viewBox="0 0 400 120" aria-hidden="true"><path d="M0 114H400M40 114V46L150 9L351 28V114M150 9V114M36 67L150 38L363 54V62L150 48L36 75ZM36 96L150 74L363 83V91L150 84L36 104ZM174 39V21L312 34V50M174 75V56L312 64V80M218 114V88L260 90V114M55 61V48L126 25V44M55 92V76L126 59V78M215 25V43M260 29V46M215 58V77M260 61V79M93 36V52M93 67V85"/><path stroke-width="3" d="M325 26V114M333 27V114M341 28V114"/></svg>
-<small>PRIVATE VIEWING</small><h1>Explore the house</h1><p>Walk through three floors. Pause to measure gaps, pin notes or edit the layout. Use Services to trace wiring and pipes.</p>
+<small>PRIVATE VIEWING</small><h1>Explore the house</h1><p>Walk through three floors. Pause to measure gaps, pin notes or edit the layout. Use Services to see room plans, pipe heights and wall offsets.</p>
 <form id="gate"><label for="pw">Guest password</label><input type="password" id="pw" required autocomplete="off" spellcheck="false" autocapitalize="characters"><button>Enter the tour →</button><div id="status" role="status" aria-live="polite"></div></form></main>
 <script>
 const form=document.querySelector('form'),note=document.querySelector('#status'),btn=document.querySelector('button'),pw=document.querySelector('input');
@@ -12,13 +12,13 @@ form.onsubmit=async e=>{
  try{
  if(!window.crypto?.subtle||!window.DecompressionStream)throw Error();
  note.textContent='Checking password…';
- const block=Uint8Array.from(atob('hvZhhKh3bNBY0D+WnUr01hgmGNG3O28vN/gKJShWoEJxMBGPBiSoy8Ahc40yRBgj5SVPK33VtgukqGsI'),v=>v.charCodeAt(0)),base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.value.toUpperCase().replace(/[\s-]/g,'')),'PBKDF2',false,['deriveKey']);
+ const block=Uint8Array.from(atob('20WV2clN8eW/QlTj9quXj7/X4ZB6ZxigjNOrKajVYRjEupf+HQq6e+ki42HKoGXuFkX06klxrJ6A/yEt'),v=>v.charCodeAt(0)),base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.value.toUpperCase().replace(/[\s-]/g,'')),'PBKDF2',false,['deriveKey']);
  pw.value='';
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:block.slice(0,16),iterations:600000},base,{name:'AES-GCM',length:256},false,['decrypt']);
  const open=a=>crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12));
  phase=1;await open(block.slice(16));phase=2;
  note.textContent='Opening the 3D tour · about 16 MB…';
- const res=await fetch('./visit.bin?v=design2',{credentials:'omit'});if(!res.ok)throw Error();
+ const res=await fetch('./visit.bin?v=rooms3',{credentials:'omit'});if(!res.ok)throw Error();
  const packed=await open(new Uint8Array(await res.arrayBuffer()));
  const page=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
  const frame=document.createElement('iframe');frame.allowFullscreen=true;frame.title='Furnished house tour';frame.srcdoc=page;frame.onload=()=>frame.contentWindow.focus();document.body.replaceChildren(frame)
